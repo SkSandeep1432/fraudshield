@@ -1,0 +1,48 @@
+/* Layout Container */
+.d-flex.min-vh-100 {
+  display: flex;
+  overflow: hidden; /* Prevent body-level scrolling */
+}
+
+/* Main content scroll only */
+.main-content {
+  height: 100vh;
+  overflow-y: auto;
+  background-color: #f8f9fa; /* Light grey to contrast the dark sidebar */
+  flex-grow: 1;
+  transition: margin 0.3s ease;
+}
+
+/* File Upload Drop Zone Styles */
+.border-dashed {
+  border: 2px dashed #adb5bd !important;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: #ffffff;
+  transition: all 0.2s ease-in-out;
+}
+
+.border-dashed:hover {
+  border-color: #0d6efd !important;
+  background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* Mobile Responsiveness (Screen < 768px) */
+@media (max-width: 768px) {
+  .sidebar-wrapper {
+    position: fixed;
+    z-index: 1050;
+    left: -280px; /* Hide sidebar by default on mobile */
+    transition: left 0.3s ease;
+  }
+
+  /* You can add a class '.sidebar-open' to show it via TypeScript */
+  .sidebar-open .sidebar-wrapper {
+    left: 0;
+  }
+
+  .main-content {
+    width: 100vw;
+    padding: 1rem;
+  }
+}

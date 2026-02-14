@@ -1,0 +1,112 @@
+/* --- Layout & Containers --- */
+.sidebar, 
+.sidebar-custom {
+    background-color: #0b132b !important; /* Deep Navy Theme */
+    min-height: 100vh;
+    width: 280px;
+}
+
+.main-content {
+    background-color: #1a1d20; /* Dark contrast for main area */
+    min-height: 100vh;
+}
+
+/* --- Sidebar Header --- */
+.sidebar-header {
+    background-color: #080e21; /* Slightly darker than sidebar */
+    padding: 1.5rem;
+    cursor: pointer;
+}
+
+/* --- Navigation Links --- */
+.sidebar .nav-link, 
+.sidebar-link {
+    color: #f8f9fa;
+    padding: 0.8rem 1.2rem;
+    margin: 4px 10px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    transition: all 0.3s ease-in-out;
+    text-decoration: none;
+}
+
+/* Hover State */
+.sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+    transform: translateX(5px);
+}
+
+/* Active State (Angular/Router standard) */
+.active-link {
+    background-color: #0d6efd !important; /* Primary Blue */
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+}
+
+.active-link i {
+    color: #ffffff;
+}
+
+/* --- Custom Components --- */
+.bg-dark-custom, 
+.bg-dark-modal {
+    background-color: #1c2237 !important;
+    color: #f8f9fa;
+    border: none;
+}
+
+/* Table Row Hover */
+.claim-table-custom tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.claim-table-custom tbody tr:hover {
+    background-color: #2c3034 !important;
+    cursor: pointer;
+}
+
+/* --- Buttons --- */
+.upload-btn {
+    font-weight: 600;
+    background: transparent;
+    color: #0d6efd;
+    border: 1px solid #0d6efd;
+    transition: all 0.3s ease;
+}
+
+.upload-btn:hover, 
+.active-upload {
+    background-color: #0d6efd;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.4);
+}
+
+/* Logout Button (Fixed at Bottom) */
+.logout-fixed-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 140px; /* Centered relative to 280px sidebar */
+    transform: translateX(-50%);
+    width: 220px;
+    background: transparent;
+    color: #dc3545;
+    border: 1px solid #dc3545;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.logout-fixed-btn:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* --- Utilities --- */
+.btn-close-white {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}

@@ -1,0 +1,121 @@
+<div class="container mt-4">
+  <h2 class="text-center mb-4 fw-bold">Fraud Rules Dashboard</h2>
+
+  <table class="table table-bordered table-hover">
+    <thead class="table-primary">
+      <tr>
+        <th>Rule ID</th>
+        <th>Rule Name</th>
+        <th>Description</th>
+        <th>Threshold</th>
+        <th>Edit</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let rule of rules$ | async">
+        <td>{{ rule.ruleID }}</td>
+        <td>{{ rule.ruleName }}</td>
+        <td>{{ rule.description }}</td>
+
+        <td>
+          <span *ngIf="rule.thresholdValue !== 0">
+            {{ rule.thresholdValue | currency:'INR':'symbol':'1.0-0' }}
+          </span>
+
+          <span *ngIf="rule.blockedHospitals?.length">
+            {{ rule.blockedHospitals?.join(', ') }}
+          </span>
+        </td>
+
+        <td>
+          <button
+            class="btn btn-primary btn-sm"
+            (click)="openEditModal(rule)"
+          >
+            Edit
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MODAL -->
+<div class="modal fade show d-block" *ngIf="selectedRule">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          Edit Rule - {{ selectedRule.ruleName }}
+        </h5>
+        <button
+          class="btn-close btn-close-white"
+          (click)="closeModal()"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- FR001 -->
+        <div *ngIf="selectedRule.ruleID === 1">
+          <label class="form-label">Threshold Amount</label>
+          <input
+            type="number"
+            class="form-control"
+            [(ngModel)]="selectedRule.thresholdValue"
+            [ngModelOptions]="{ standalone: true }"
+          />
+        </div>
+
+        <!-- FR002 -->
+        <div *ngIf="selectedRule.ruleID === 2">
+
+          <label class="form-label">Blocked Hospitals</label>
+
+          <div *ngIf="selectedRule.blockedHospitals as hospitals">
+
+            <div
+              *ngFor="let hospital of hospitals; let i = index; trackBy: trackByIndex"
+              class="d-flex align-items-center gap-2 mb-2"
+            >
+              <input
+                class="form-control"
+                [(ngModel)]="hospitals[i]"
+                [ngModelOptions]="{ standalone: true }"
+              />
+
+              <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                (click)="removeHospital(i)"
+              >
+                ✕
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-sm btn-success mt-2"
+              (click)="addHospital()"
+            >
+              + Add Hospital
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Close</button>
+        <button class="btn btn-primary" (click)="saveChanges()">Save</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- BACKDROP -->
+<div class="modal-backdrop fade show" *ngIf="selectedRule"></div>

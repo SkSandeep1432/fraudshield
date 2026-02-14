@@ -1,0 +1,94 @@
+<div class="container-fluid bg-light min-vh-100 py-4">
+  <div class="container d-flex flex-column align-items-center">
+
+    <!-- Wrapper to limit width -->
+    <div class="w-100" style="max-width: 1100px;">
+      
+      <!-- Header -->
+      <h2 class="display-6 fw-bold mb-4 text-center border-bottom pb-2">
+        Fraud Analytics & Compliance Dashboard
+      </h2>
+
+
+        <!-- ✨ Key Metrics Section -->
+        <section class="mb-5">
+          <h3 class="h5 fw-semibold text-secondary mb-3 text-center">Key Compliance Metrics</h3>
+
+          <div class="row g-4 justify-content-center">
+
+            <!-- Metric Card -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="card shadow-lg border-0 rounded-3 p-3 h-100">
+                <div class="card-body text-center">
+                  <p class="text-muted small mb-1">Total Fraud Cases</p>
+                  <p class="h3 fw-bold text-info mb-0">{{ metrics().totalFraudCases}}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metric Card -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="card shadow-lg p-3 h-100 border-0 rounded-3">
+                <div class="card-body text-center">
+                  <p class="text-muted small mb-1">Fraud Rate (of {{ metrics().totalClaims }} claims)</p>
+                  <p class="h3 fw-bold text-primary mb-0">{{ metrics().fraudRate }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metric Card -->
+            <div class="col-12 col-sm-6 col-lg-4">
+              <div class="card shadow-lg p-3 h-100 border-0 rounded-3">
+                <div class="card-body text-center">
+                  <p class="text-muted small mb-1">Detection Accuracy</p>
+                  <p class="h3 fw-bold text-success mb-0">{{ metrics().detectionAccuracy }}</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- 📊 Trends Section -->
+        <section class="mb-5">
+          <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-4">
+
+              <h3 class="h5 fw-semibold text-dark mb-4 text-center">
+                <i class="bi bi-bar-chart-fill me-2 text-info"></i> Monthly Fraud Activity Trend
+              </h3>
+
+              <div class="d-flex align-items-end justify-content-around p-3 p-md-5 border rounded-3 bg-white"
+                   style="height:22rem;">
+                
+                <div class="position-absolute start-0 top-0 p-3 small text-muted">Max: {{ maxCases() }}</div>
+
+                <ng-container *ngFor="let month of monthlyData(); trackBy: trackByMonthName">
+                  <div class="d-flex flex-column align-items-center justify-content-end h-100"
+                       title="{{month.name}}: {{month.cases}} cases"
+                       style="width:14%; cursor: pointer; transition: transform 0.2s;"
+                       onmouseover="this.style.transform='translateY(-5px)'"
+                       onmouseout="this.style.transform='translateY(0)'">
+
+                    <span *ngIf="month.cases > 0" class="badge bg-dark mb-1">{{ month.cases }}</span>
+
+                    <div class="w-100 rounded-top shadow-sm"
+                         [style.height.%]="(month.cases / maxCases()) * 90"
+                         [class.bg-primary]="month.cases > 0"
+                         [class.bg-secondary]="month.cases === 0"
+                         style="transition: height .5s;">
+                    </div>
+
+                    <small class="mt-2 text-muted fw-semibold">{{ month.name }}</small>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </section>
+
+    </div>
+
+  </div>
+</div>

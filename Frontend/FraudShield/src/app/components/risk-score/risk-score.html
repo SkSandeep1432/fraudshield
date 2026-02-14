@@ -1,0 +1,83 @@
+<div class="container mt-5">
+  <div class="card shadow-lg border-0">
+    
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <h4 class="mb-0"><i class="bi bi-shield-fill-exclamation me-2"></i> Risk Analysis Scores</h4>
+      
+      <span class="badge bg-light text-primary fs-6 py-2 px-3 rounded-pill" 
+            *ngIf="(riskScores$ | async) as scores">
+            {{ filterScores(scores).length }} Results
+      </span>
+    </div>
+    
+    <div class="card-body">
+      
+      <div class="row mb-4 align-items-center">
+        <div class="col-md-4">
+          <label for="riskFilter" class="form-label fw-bold text-muted">Filter by Risk Level:</label>
+          <select id="riskFilter" class="form-select form-select-sm shadow-none" [(ngModel)]="selectedRisk">
+            <option value="">All Scores</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-striped table-borderless text-center align-middle">
+          <thead class="table-light border-bottom">
+            <tr>
+              <th scope="col" class="text-start ps-3">Claim ID</th>
+              <th scope="col" style="width: 35%;">Risk Score (0-100)</th> <th scope="col">Risk Level</th>
+              <th scope="col">Analysis Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="riskScores$ | async as scores; else loadingSpinner">
+              
+              <tr *ngIf="filterScores(scores).length === 0">
+                 <td colspan="4" class="text-center text-muted py-4">
+                     No risk scores found matching the filter: <strong>{{ selectedRisk || 'All' }}</strong>
+                 </td>
+              </tr>
+              
+              <tr *ngFor="let rs of filterScores(scores); trackBy: trackByClaimId"
+                  class="small">
+                
+                <td class="fw-bold text-primary text-start ps-3">{{ rs.claimId }}</td>
+
+                <td class="me-3 fw-bold text-muted text-dark" >{{ rs.riskScore }}</td>
+                
+                <td>
+                  <span class="badge py-2 px-3 rounded-pill" [ngClass]="{
+                    'bg-success': rs.riskLevel === 'LOW',
+                    'bg-warning text-dark': rs.riskLevel === 'MEDIUM',
+                    'bg-info': rs.riskLevel === 'HIGH'
+                  }">
+                    {{ rs.riskLevel }}
+                  </span>
+                </td>
+                
+                <td class="text-muted">{{ rs.analysisDate | date:'shortDate' }}</td> 
+              </tr>
+              
+            </ng-container>
+            
+            <ng-template #loadingSpinner>
+              <tr>
+                <td colspan="4" class="text-center py-5">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                  <p class="mt-2 text-muted">Loading risk scores...</p>
+                </td>
+              </tr>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+      
+    </div>
+  </div>
+</div>

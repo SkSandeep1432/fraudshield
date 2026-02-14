@@ -1,0 +1,154 @@
+<div class="container-fluid mt-4">
+  <div class="card shadow-sm mb-4 border-0">
+    <div class="card-body py-3 d-flex justify-content-between align-items-center bg-white border-bottom">
+      <h3 class="mb-0 text-dark"><i class="bi bi-person-workspace me-2 text-primary"></i> Case Management & Assignment</h3>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4 border-start">
+    <div class="card-header fw-bold bg-light">Case Filters</div>
+    <div class="card-body">
+      <div class="row g-3 align-items-center">
+        <div class="col-sm-6 col-md-4">
+          <label for="investigator-filter" class="form-label small text-muted">Investigator:</label>
+          <select id="investigator-filter" class="form-select form-select-sm" (change)="updateInvestigatorFilter($event)">
+            <option value="ALL">All Investigators</option>
+            <option value="UNASSIGNED">Unassigned</option>
+            <option *ngFor="let inv of availableInvestigators" [value]="inv.id">{{ inv.name }}</option>
+          </select>
+        </div>
+
+        <div class="col-sm-6 col-md-4">
+          <label for="status-filter" class="form-label small text-muted">Status:</label>
+          <select id="status-filter" class="form-select form-select-sm" (change)="updateStatusFilter($event)">
+            <option value="ALL">All Status</option>
+            <option *ngFor="let status of availableStatuses" [value]="status">{{ status }}</option>
+          </select>
+        </div>
+        
+        <div class="col-12 col-md-4 d-flex justify-content-md-end align-items-end">
+            <h6 class="mb-0 text-muted fs-6 py-2 px-3 rounded-pill bg-light border">
+                Total Matches: {{ (filteredCases$ | async)?.length || 0 }}
+            </h6>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover table-bordered align-middle small">
+      <thead class="table-primary">
+        <tr class="bg-primary">
+          <th>Case ID</th>
+          <th>Claim ID</th>
+          <th>Investigator</th>
+          <th>Status</th>
+          <th style="min-width: 200px;">Resolution Notes</th>
+          <th>Fraud?</th>
+          <th class="text-center" style="width: 170px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngIf="!(filteredCases$ | async)">
+            <tr>
+                <td colspan="7" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Loading cases...</p>
+                </td>
+            </tr>
+        </ng-container>
+
+        <ng-container *ngIf="filteredCases$ | async as cases">
+          <tr *ngFor="let caseItem of cases; trackBy: trackByCaseId" 
+              [class.table-info]="!caseItem.investigatorId">
+            <td class="fw-bold text-primary">{{ caseItem.caseId }}</td>
+            <td>{{ caseItem.claimId }}</td>
+            
+            <td [class.fw-bold]="!caseItem.investigatorId" [class.text-info]="!caseItem.investigatorId">
+              {{ getInvestigatorName(caseItem.investigatorId) || 'UNASSIGNED' }}
+            </td>
+            
+            <td>
+              <span 
+                class="badge rounded-pill"
+                [ngClass]="{
+                  'bg-success': caseItem.status === CASE_STATUS.COMPLETED,
+                  'bg-warning text-dark': caseItem.status === CASE_STATUS.PENDING,
+                  'bg-primary': caseItem.status === CASE_STATUS.OPEN 
+                }"
+              >
+                {{ caseItem.status }}
+              </span>
+            </td>
+            
+            <td class="text-truncate" title="{{ caseItem.resolutionNotes }}">
+                {{ caseItem.resolutionNotes || '—' }}
+            </td>
+            
+            <td>
+              <span class="badge rounded-pill" [ngClass]="caseItem.fraud ? 'bg-info' : 'bg-success'">
+                {{ caseItem.fraud ? 'YES' : 'NO' }}
+              </span>
+            </td>
+            
+            <td class="text-center">
+              <button *ngIf="caseItem.status===CASE_STATUS.OPEN"
+                class="btn btn-sm btn-outline-primary w-100 w-md-auto" 
+                (click)="openAssignModal(caseItem)">
+                <i class="bi bi-person-fill-add me-1"></i> Assign
+              </button>
+            </td>
+          </tr>
+          
+          <tr *ngIf="cases.length === 0">
+            <td colspan="7" class="text-center py-4 text-muted">No cases found for the selected filters. Try broadening your search.</td>
+          </tr>
+        </ng-container>
+        
+      </tbody>
+    </table>
+  </div>
+
+  <div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="bi bi-person-fill-add me-2"></i> Assign Investigator</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeAssignModal()" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+          <div *ngIf="selectedCase" class="alert alert-light border-bottom mb-3">
+              Case ID: <strong>{{ selectedCase.caseId }}</strong> | Claim ID: <strong>{{ selectedCase.claimId }}</strong>
+          </div>
+
+
+          
+          <div class="mb-3">
+            <label for="investigatorSelect" class="form-label fw-bold">Select Investigator:</label>
+            <select 
+              id="investigatorSelect" 
+              class="form-select form-select-lg" 
+              [(ngModel)]="investigatorInput">
+                <option [ngValue]="null">Unassigned</option>
+                <option *ngFor="let inv of availableInvestigators" [value]="inv.id">{{ inv.name }}</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeAssignModal()">Cancel</button>
+
+          <button 
+            type="button" 
+            class="btn btn-success" 
+            [disabled]="!investigatorInput"
+            (click)="saveInvestigator()">
+            <i class="bi bi-check-lg me-1"></i> Save Assignment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
